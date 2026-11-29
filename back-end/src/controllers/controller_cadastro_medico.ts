@@ -9,13 +9,16 @@ export const controllerCastroMedico = async (req: Request, res: Response) => {
         const { 
             nome, 
             crm,
-            especialidade_id,
             valor_consulta,
             forma_atendimento,
             data_atendimento,
             hora_inicio,
             hora_fim
         } = req.body;
+
+        const { id } = req.params;
+
+        const especialidade_id = Number(id);
 
         const resposta = await serviceCadastroMedico(
             nome, 

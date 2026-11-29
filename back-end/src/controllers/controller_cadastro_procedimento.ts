@@ -8,9 +8,12 @@ export const controllerCadastroProcedimento = async (req: Request, res: Response
 
         const {
             nome,
-            especialidade_id,
             ativo
         } = req.body;
+
+        const { id } = req.params
+
+        const especialidade_id = Number(id);
 
         const resposta = await serviceCadastroProcedimento(
             nome,

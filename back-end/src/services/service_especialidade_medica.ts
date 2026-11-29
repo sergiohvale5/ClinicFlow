@@ -13,9 +13,7 @@ export const serviceEspecialidadeMedica = async (nome: string, ativo: boolean) =
             }
         }
 
-        return {
-            message: "Cadastro da especialidade médica realizado"
-        }
+        return retornoQueryEspecialidade;
     }catch(err: any){
         if(err.code === "23505"){
             throw new Error("Especialidade médica já cadastrada");

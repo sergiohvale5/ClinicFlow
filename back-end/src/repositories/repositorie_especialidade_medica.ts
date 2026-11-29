@@ -6,7 +6,7 @@ export const repositorieEspecialidadeMedica = async (nome: string, ativo: boolea
             `
                 INSERT INTO especialidade(nome, ativo)
                 VALUES($1, $2)
-                RETURNING nome, ativo
+                RETURNING id, nome, ativo
             `, [
                 nome,
                 ativo
