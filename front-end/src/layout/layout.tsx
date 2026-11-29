@@ -9,6 +9,7 @@ import PopupCadastrarProcedimento from "../components/medicos/popupCadastrarProc
 import PupupEditarEspecialidade from "../components/medicos/popupEditarEspecialidade";
 import PopupEditarProcedimentos from "../components/medicos/popupEditarProcedimentos";
 import TelaPacientes from "../components/pacientes/telaPacientes";
+import ExibirNotificacao from "../components/notificacoes/notificacao";
 
 function Layouts() {
     {
@@ -21,14 +22,32 @@ function Layouts() {
     const [popupCadastrarProcedimento, setPopupCadastrarProcedimento] = useState<boolean>(false);
     const [pupupEditarEspecialidade, setPupupEditarEspecialidade] = useState<boolean>(false);
     const [popupEditarProcedimentos, setPopupEditarProcedimentos] = useState<boolean>(false);
+    const [mensagem, setMensagem] = useState<string>("");
+    const [tipoNotificacao, setTipoNotificacao] = useState<"sucesso" | "alerta" | "erro">("sucesso");
 
     {
         /** Pacientes */
     }
     const [popupPacientes, setPopupPacientes] = useState<boolean>(false);
 
+    function exibirNotificacao(messagem: string, tipo: "sucesso" | "alerta" | "erro") {
+        setMensagem(messagem);
+        setTipoNotificacao(tipo);
+
+        setTimeout(() => {
+            setMensagem("");
+        }, 3000);
+    }
+
     return (
         <>
+            {mensagem && (
+                <ExibirNotificacao
+                    messagem={mensagem}
+                    tipo={tipoNotificacao}
+                />
+            )}
+
             <TelaMenu 
                 onAbrirPopupMedicos={() => setPopupMedicos(true)}
                 onAbrirPopupPacientes={() => setPopupPacientes(true)}
@@ -81,6 +100,7 @@ function Layouts() {
                     <PopupCadastrarEspecialidades
                         onFecharPopupCadastrarEspecialidades={() => setPopupCadastrarEspecialidades(false)}
                         onAbrirPopupEspecialidadesProcedimentos={() => setPopupEspecialidadesProcedimentos(true)}
+                        exibirNotificacao={exibirNotificacao}
                     />
                 )
             }

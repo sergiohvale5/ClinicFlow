@@ -1,15 +1,14 @@
 import { pool } from "../database/connection";
 
-export const repositorieEspecialidadeMedica = async (nome: string, ativo: boolean) => {
+export const repositorieEspecialidadeMedica = async (nome: string) => {
     try{
         const createEspecialidadeQuery = await pool.query(
             `
-                INSERT INTO especialidade(nome, ativo)
-                VALUES($1, $2)
+                INSERT INTO especialidade(nome)
+                VALUES($1)
                 RETURNING id, nome, ativo
             `, [
-                nome,
-                ativo
+                nome
             ]
         );
 

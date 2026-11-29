@@ -6,14 +6,12 @@ export const middlewareEspecialidadeMedica = (req: Request, res: Response, next:
     logger.info("Iniciando validação dos dados especialidade medica...");
 
     const { 
-        nome, 
-        ativo 
+        nome
     } = req.body;
 
     const dadosEspecialidadeMedica = schemaEspecialidadeMedica.safeParse(
         {
             nome,
-            ativo
         }
     );
 

@@ -7,11 +7,10 @@ export const controllerEspecialidadeMedica = async (req: Request, res: Response)
         logger.info("Iniciando processo de envio dos dados especialidade médica ao banco de dados...");
 
         const { 
-            nome, 
-            ativo 
+            nome
         } = req.body;
 
-        const resposta = await serviceEspecialidadeMedica(nome, ativo);
+        const resposta = await serviceEspecialidadeMedica(nome);
 
         logger.info("Dados enviados");
 
