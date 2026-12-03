@@ -7,18 +7,16 @@ export const controllerCadastroProcedimento = async (req: Request, res: Response
         logger.info("Iniciando processo de envio dos dados do cadastro de procedimento ao banco de dados...");
 
         const {
-            nome,
-            ativo
+            nome
         } = req.body;
 
-        const { id } = req.params
-
-        const especialidade_id = Number(id);
+        const { 
+            especialidade_id 
+        } = req.params
 
         const resposta = await serviceCadastroProcedimento(
             nome,
-            especialidade_id,
-            ativo
+            Number(especialidade_id)
         );
 
         logger.info("Dados enviados");

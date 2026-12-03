@@ -7,15 +7,16 @@ export const middlewareCadastroProcedimento = (req: Request, res: Response, next
 
     const {
         nome,
-        especialidade_id,
-        ativo
     } = req.body;
+
+    const {
+        especialidade_id
+    } = req.params
 
     const dadosProcedimentoMedico = shemaCadastroProcedimento.safeParse(
         {
             nome,
-            especialidade_id,
-            ativo
+            especialidade_id: Number(especialidade_id)
         }
     );
 

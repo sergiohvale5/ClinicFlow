@@ -5,15 +5,17 @@ import { middlewareCadastroProcedimento } from "../middlewares/middleware_cadast
 import { middlewareMedicoProcedimento } from "../middlewares/middleware_medico_procedimento";
 import { controllerCastroMedico } from "../controllers/controller_cadastro_medico";
 import { controllerEspecialidadeMedica } from "../controllers/controller_especialidade_medica";
+import { controllerConsultarEspecialidade } from "../controllers/controller_consultar_especialidade";
 import { controllerCadastroProcedimento } from "../controllers/controller_cadastro_procedimento";
 import { controllerMedicoProcedimento } from "../controllers/controller_medico_procedimento";
 
 export const router = Router();
 
 router.post("/especialidades", middlewareEspecialidadeMedica, controllerEspecialidadeMedica);
+router.get("/especialidades", controllerConsultarEspecialidade);
 
 router.post("/medicos/:id", middlewareCadastroMedico, controllerCastroMedico);
 
-router.post("/procedimentos/:id", middlewareCadastroProcedimento, controllerCadastroProcedimento);
+router.post("/procedimentos/:especialidade_id", middlewareCadastroProcedimento, controllerCadastroProcedimento);
 
 router.post("/medicos_procedimentos/:medico_id/:procedimento_id", middlewareMedicoProcedimento, controllerMedicoProcedimento);

@@ -3,14 +3,12 @@ import { repositorieCadastroProcedimento } from "../repositories/repositorie_cad
 
 export const serviceCadastroProcedimento = async (
     nome: string,
-    especialidade_id: number,
-    ativo: boolean
+    especialidade_id: number
 ) => {
     try{
         const retornoQueryProcedimento = await repositorieCadastroProcedimento(
             nome,
             especialidade_id,
-            ativo
         );
 
         if(!retornoQueryProcedimento){

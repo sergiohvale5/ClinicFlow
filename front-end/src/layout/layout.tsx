@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import TelaMenu from "../components/menu/telaMenu";
 import { Outlet } from "react-router-dom";
 import PopupMedicos from "../components/medicos/popupMedicos";
@@ -30,14 +30,17 @@ function Layouts() {
     }
     const [popupPacientes, setPopupPacientes] = useState<boolean>(false);
 
-    function exibirNotificacao(messagem: string, tipo: "sucesso" | "alerta" | "erro") {
+    const exibirNotificacao = useCallback((
+        messagem: string,
+        tipo: "sucesso" | "alerta" | "erro"
+    ) => {
         setMensagem(messagem);
         setTipoNotificacao(tipo);
 
         setTimeout(() => {
             setMensagem("");
         }, 3000);
-    }
+    }, []);
 
     return (
         <>
@@ -110,6 +113,7 @@ function Layouts() {
                     <PopupCadastrarProcedimento 
                         onFecharPopupCadastrarProcedimento={() => setPopupCadastrarProcedimento(false)}
                         onAbrirPopupEspecialidadesProcedimentos={() => setPopupEspecialidadesProcedimentos(true)}
+                        exibirNotificacao={exibirNotificacao}
                     />
                 )    
             }
