@@ -1,0 +1,21 @@
+export const serviceConsultarProcedimento = async () => {
+    try{
+        const resposta = await fetch(`http://localhost:3000/procedimentos`);
+
+        if(!resposta.ok){
+            const erro = await resposta.json();
+            console.log(erro.message);
+            return erro.message;
+        }
+
+        const retorno = await resposta.json();
+
+        return retorno;
+    }catch(err){
+        console.log("Erro aoconsultar dados do procedimento médico", {
+            error: err
+        });
+
+        throw err;
+    }
+}

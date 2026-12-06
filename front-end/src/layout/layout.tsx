@@ -82,6 +82,7 @@ function Layouts() {
                     onFecharCadastrosMedicos={() => setPopupCadastrosMedicos(false)}
                     onFecharPopupMedicos={() => setPopupMedicos(false)}
                     onAbrirPopupMedicos={() => setPopupMedicos(true)}
+                    exibirNotificacao={exibirNotificacao}
                 />
             }
 

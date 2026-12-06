@@ -1,10 +1,64 @@
 import "../../styles/medicos/popupCadastroMedicos.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import type { TelaMedicos } from "../../interfaces/interfacePopupCadastroMedicos";
+import type { DadosEspecialidadeMedica } from "../../types/typeEspecialidadeMedica";
+import type { DadosConsultarProcedimentoMedico } from "../../types/typeConsultarProcedimentoMedico";
+import { serviceConsultarEspecialidade } from "../../service/serviceConsultarEspecialidades";
+import { serviceConsultarProcedimento } from "../../service/serviceConsultarProcedimento";
 
-function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, onAbrirPopupMedicos}: TelaMedicos){
+function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, onAbrirPopupMedicos, exibirNotificacao}: TelaMedicos){
+    const [dadosEspecialidadeMedica, setDadosEspecialidadeMedica] = useState<DadosEspecialidadeMedica[]>([]);
+    const [dadosProcedimentoMedico, setDadosProcedimentoMedico] = useState<DadosConsultarProcedimentoMedico[]>([]);
     const [formaAtendimento, setFormaAtendimento] = useState<string>("");
+
+    useEffect(() => {
+        async function consultarEspecialidadeMedica(){
+            try{
+                const dados = await serviceConsultarEspecialidade();
+
+                if(dados === "Dados de especialidade médica não encontrados"){
+                    exibirNotificacao("Nenhuma especialidade médica foi cadastrada", "alerta");
+                    return;
+                }
+
+                if (!Array.isArray(dados)) {
+                    return;
+                }
+
+                setDadosEspecialidadeMedica(dados);
+            }catch(err){
+                exibirNotificacao("Erro no servidor ao consultar dados de especialidade médica", "erro");
+                console.error(err);
+            }
+        }
+
+        consultarEspecialidadeMedica();
+    }, [exibirNotificacao]);
+
+    useEffect(() => {
+        try{
+            async function consultarProcedimentoMedico() {
+                const dados = await serviceConsultarProcedimento();
+
+                if(dados === "Dados de procedimento médica não encontrados"){
+                    exibirNotificacao("Nenhuma procedimento médico foi cadastrada", "alerta");
+                    return;
+                }
+
+                if (!Array.isArray(dados)) {
+                    return;
+                }
+
+                setDadosProcedimentoMedico(dados);
+            }
+
+            consultarProcedimentoMedico();
+        }catch(err){
+            exibirNotificacao("Erro no servidor ao consultar dados do procedimento médico", "erro");
+            console.error(err);
+        }
+    }, [exibirNotificacao]);
 
     return(
         <>
@@ -36,7 +90,16 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
 
                             <select className="input">
                                 <option value="">Selecione uma especialidade</option>
-                                <option value=""></option>
+
+                                {
+                                    dadosEspecialidadeMedica.map((especialidadeMedica) => {
+                                        return(
+                                            
+                                            <option key={especialidadeMedica.id} value={especialidadeMedica.id}>{especialidadeMedica.nome}</option>
+                                            
+                                        )
+                                    })
+                                }
                             </select>
 
                             <span className="nova_especialidade">+ Nova especialidade</span>
@@ -96,12 +159,16 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
 
                             <span className="novo_procedimento">+ Novo procedimento</span>
                         </div>
-
-                        <div className="checkbox">
-                            <input type="checkbox" />
-                            
-                            <label>Cardiologia</label>
-                        </div>
+                        
+                        {
+                            dadosProcedimentoMedico.map((procedimentoMedico) => (
+                                <div className="checkbox" key={procedimentoMedico.id}>
+                                    <input type="checkbox" value={procedimentoMedico.id} />
+                        
+                                    <label>{procedimentoMedico.nome}</label>
+                                </div>
+                            ))                                     
+                        } 
                     </div>
 
                     <div className="cancelar_salvar">

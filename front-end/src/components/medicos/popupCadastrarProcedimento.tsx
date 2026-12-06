@@ -17,9 +17,6 @@ function PopupCadastrarProcedimento({onFecharPopupCadastrarProcedimento, onAbrir
             try {
                 const dados = await serviceConsultarEspecialidade();
 
-                console.log("Retorno do service:", dados);
-                console.log("Mensagem:", dados?.message);
-
                 if (dados === "Dados de especialidade médica não encontrados") {
                     exibirNotificacao("Nenhuma especialidade médica foi cadastrada", "alerta");
                     return;
