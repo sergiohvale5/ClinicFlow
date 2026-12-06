@@ -34,7 +34,10 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                         <div className="inpust_cadastros">
                             <span className="texto">Especialidade</span>
 
-                            <input type="text" className="input"/>
+                            <select className="input">
+                                <option value="">Selecione uma especialidade</option>
+                                <option value=""></option>
+                            </select>
 
                             <span className="nova_especialidade">+ Nova especialidade</span>
                         </div>

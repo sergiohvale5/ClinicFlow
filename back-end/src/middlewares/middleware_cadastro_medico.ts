@@ -8,7 +8,6 @@ export const middlewareCadastroMedico = async (req: Request, res: Response, next
     const { 
         nome, 
         crm,
-        especialidade_id,
         valor_consulta,
         forma_atendimento,
         data_atendimento,
@@ -16,11 +15,15 @@ export const middlewareCadastroMedico = async (req: Request, res: Response, next
         hora_fim
     } = req.body;
 
+    const {
+        especialidade_id
+    } = req.params
+
     const dadosCadastroMedico = shemaCadastroMedico.safeParse(
         {
             nome, 
             crm,
-            especialidade_id,
+            especialidade_id: Number(especialidade_id),
             valor_consulta,
             forma_atendimento,
             data_atendimento,

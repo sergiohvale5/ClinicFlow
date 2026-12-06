@@ -12,6 +12,8 @@ export const serviceCadastroMedico = async (
     hora_fim: string
 ) => {
     try{
+        const hora_final = forma_atendimento === "Por hora" ? hora_fim : null
+
         const retornoQueryMedico = await repositorieCadastroMedico(
             nome, 
             crm, 
@@ -20,7 +22,7 @@ export const serviceCadastroMedico = async (
             forma_atendimento,
             data_atendimento, 
             hora_inicio, 
-            hora_fim
+            hora_final
         );
 
         if(!retornoQueryMedico){

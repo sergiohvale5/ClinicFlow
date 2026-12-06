@@ -14,7 +14,7 @@ export const router = Router();
 router.post("/especialidades", middlewareEspecialidadeMedica, controllerEspecialidadeMedica);
 router.get("/especialidades", controllerConsultarEspecialidade);
 
-router.post("/medicos/:id", middlewareCadastroMedico, controllerCastroMedico);
+router.post("/medicos/:especialidade_id", middlewareCadastroMedico, controllerCastroMedico);
 
 router.post("/procedimentos/:especialidade_id", middlewareCadastroProcedimento, controllerCadastroProcedimento);
 

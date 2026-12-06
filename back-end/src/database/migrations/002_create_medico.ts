@@ -13,7 +13,7 @@ async function criarTabelaMedico(): Promise<void> {
                 forma_atendimento VARCHAR(100) NOT NULL,
                 data_atendimento DATE NOT NULL,
                 hora_inicio TIME NOT NULL,
-                hora_fim TIME NOT NULL,
+                hora_fim TIME,
 
                 FOREIGN KEY(especialidade_id)
                     REFERENCES especialidade(id)
