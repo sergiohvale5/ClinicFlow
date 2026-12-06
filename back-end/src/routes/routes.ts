@@ -8,6 +8,7 @@ import { controllerEspecialidadeMedica } from "../controllers/controller_especia
 import { controllerConsultarEspecialidade } from "../controllers/controller_consultar_especialidade";
 import { controllerCadastroProcedimento } from "../controllers/controller_cadastro_procedimento";
 import { controllerMedicoProcedimento } from "../controllers/controller_medico_procedimento";
+import { controllerConsultarProcedimento } from "../controllers/controller_consultar_procedimento";
 
 export const router = Router();
 
@@ -17,5 +18,6 @@ router.get("/especialidades", controllerConsultarEspecialidade);
 router.post("/medicos/:especialidade_id", middlewareCadastroMedico, controllerCastroMedico);
 
 router.post("/procedimentos/:especialidade_id", middlewareCadastroProcedimento, controllerCadastroProcedimento);
+router.get("/procedimentos", controllerConsultarProcedimento);
 
 router.post("/medicos_procedimentos/:medico_id/:procedimento_id", middlewareMedicoProcedimento, controllerMedicoProcedimento);
