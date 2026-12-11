@@ -4,13 +4,22 @@ import { IoClose } from "react-icons/io5";
 import type { TelaMedicos } from "../../interfaces/interfacePopupCadastroMedicos";
 import type { DadosEspecialidadeMedica } from "../../types/typeEspecialidadeMedica";
 import type { DadosConsultarProcedimentoMedico } from "../../types/typeConsultarProcedimentoMedico";
+import type { FormaAtendimento } from "../../types/typeCadastroMedico";
 import { serviceConsultarEspecialidade } from "../../service/serviceConsultarEspecialidades";
 import { serviceConsultarProcedimento } from "../../service/serviceConsultarProcedimento";
+import { serviceCadastroMedico } from "../../service/serviceCadastroMedico";
 
 function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, onAbrirPopupMedicos, exibirNotificacao}: TelaMedicos){
     const [dadosEspecialidadeMedica, setDadosEspecialidadeMedica] = useState<DadosEspecialidadeMedica[]>([]);
     const [dadosProcedimentoMedico, setDadosProcedimentoMedico] = useState<DadosConsultarProcedimentoMedico[]>([]);
-    const [formaAtendimento, setFormaAtendimento] = useState<string>("");
+    const [nome, setNome] = useState<string>("");
+    const [crm, setCrm] = useState<string>("");
+    const [especialidadeId, setEspecialidadeId] = useState<string>("");
+    const [valor_consulta, setValorConsulta] = useState<string>("");
+    const [forma_atendimento, setFormaAtendimento] = useState<FormaAtendimento>("Normal");
+    const [data_atendimento, setDataAtendimento] = useState<string>("");
+    const [hora_inicio, setHorarioInicio] = useState<string>("");
+    const [hora_fim, setHorarioFim] = useState<string>("");
 
     useEffect(() => {
         async function consultarEspecialidadeMedica(){
@@ -60,6 +69,73 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
         }
     }, [exibirNotificacao]);
 
+    async function cadastroMedico(){
+        try{
+            switch(true){
+                case !nome:
+                    exibirNotificacao("Preechimento do nome é obrigatório", "alerta");
+                    return;
+                case !crm:
+                    exibirNotificacao("Preenchimento da CRM é obrigatório", "alerta");
+                    return;
+                case !especialidadeId:
+                    exibirNotificacao("Selecione a especialidade médica", "alerta");
+                    return;
+                case !valor_consulta:
+                    exibirNotificacao("Preechimento do valor da consulta é obrigatório", "alerta");
+                    return;
+                case !data_atendimento:
+                    exibirNotificacao("Informe a data do atendimento", "alerta");
+                    return;
+                case !hora_inicio:
+                    exibirNotificacao("Informe o horário do atendimento", "alerta");
+                    return;
+                case forma_atendimento === "Por hora" && !hora_fim:
+                    exibirNotificacao("Informe o término do atendimento", "alerta");
+                    return;
+                case forma_atendimento === "Por hora" && hora_fim <= hora_inicio:
+                    exibirNotificacao("O término deve ser maior que o horário de início", "alerta");
+                    return;
+            }
+
+            await serviceCadastroMedico(
+                Number(especialidadeId),
+                {
+                    nome,
+                    crm,
+                    valor_consulta: Number(valor_consulta.replace(",", ".")),
+                    forma_atendimento: forma_atendimento,
+                    data_atendimento: data_atendimento,
+                    hora_inicio: hora_inicio,
+                    hora_fim: forma_atendimento === "Por hora" ? hora_fim : undefined,
+                }
+            );
+
+            setNome("");
+            setCrm("");
+            setEspecialidadeId("");
+            setValorConsulta("");
+            setFormaAtendimento("Normal");
+            setDataAtendimento("");
+            setHorarioInicio("");
+            setHorarioFim("");
+
+            exibirNotificacao("Médico cadastrado", "sucesso");
+
+            onFecharCadastrosMedicos(); 
+            onFecharPopupMedicos()
+        }catch(err: unknown){
+            if(err instanceof Error && err.message === "Médico já cadastrado"){
+                exibirNotificacao("Médico já está cadastrado", "alerta");
+                return;
+            }
+
+            exibirNotificacao("Erro no servidor ao realizar cadastro médico", "erro");
+
+            throw err;
+        }
+    }
+
     return(
         <>
             <div className="sobreposicao_cadastro_medicos">
@@ -75,20 +151,29 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                     <div className="inpust_cadastros">
                         <span className="texto">Nome</span>
 
-                        <input type="text" className="input"/>
+                        <input type="text" className="input"
+                            value={nome}
+                            onChange={(event) => setNome(event.target.value)}
+                        />
                     </div>
 
                     <div className="dados_profissionais">
                         <div className="inpust_cadastros">
                             <span className="texto">CRM</span>
 
-                            <input type="text" className="input"/>
+                            <input type="text" className="input"
+                                value={crm}
+                                onChange={(event) => setCrm(event.target.value)}
+                            />
                         </div>
 
                         <div className="inpust_cadastros">
                             <span className="texto">Especialidade</span>
 
-                            <select className="input">
+                            <select className="input"
+                                value={especialidadeId}
+                                onChange={(event) => setEspecialidadeId(event.target.value)}
+                            >
                                 <option value="">Selecione uma especialidade</option>
 
                                 {
@@ -110,16 +195,25 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                         <div className="inpust_cadastros">
                             <span className="texto">Valor da consulta(R$)</span>
 
-                            <input type="text" className="input"/>
+                            <input type="text" className="input"
+                                value={valor_consulta}
+                                onChange={(event) => setValorConsulta(event.target.value)}
+                            />
                         </div>
 
                         <div className="inpust_cadastros">
                             <span className="texto">Forma de atendimento</span>
 
                             <select className="select"
-                                value={formaAtendimento}
+                                value={forma_atendimento}
+                                onChange={(event) => {
+                                    const valor = event.target.value as FormaAtendimento;
+                                    setFormaAtendimento(valor);
 
-                                onChange={event => setFormaAtendimento(event.target.value)}
+                                    if (valor === "Normal") {
+                                        setHorarioFim("");
+                                    }
+                                }}
                             >
                                 <option value="Normal">Normal</option>
                                 <option value="Por hora">Por hora</option>
@@ -131,23 +225,32 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                         <div className="inpust_cadastros">
                             <span className="texto">Data de atendimento</span>
 
-                            <input type="date" className="input"/>
+                            <input type="date" className="input"
+                                value={data_atendimento}
+                                onChange={(event) => setDataAtendimento(event.target.value)}
+                            />
                         </div>
 
                         <div className="inpust_cadastros">
                             <span className="texto">Horário de atendimento</span>
 
-                            <input type="time" className="input"/>
+                            <input type="time" className="input"
+                                value={hora_inicio}
+                                onChange={(event) => setHorarioInicio(event.target.value)}
+                            />
                         </div>
                     </div>
 
                     {
-                        formaAtendimento === "Por hora" && (
+                        forma_atendimento === "Por hora" && (
                             <div className="dados_profissionais">
                                 <div className="inpust_cadastros">
                                     <span className="texto">Término do atendimento</span>
 
-                                    <input type="time" className="input_termino_atendimento" />
+                                    <input type="time" className="input_termino_atendimento" 
+                                        value={hora_fim}
+                                        onChange={(event) => setHorarioFim(event.target.value)}
+                                    />
                                 </div>
                             </div>
                         )
@@ -163,7 +266,7 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                         {
                             dadosProcedimentoMedico.map((procedimentoMedico) => (
                                 <div className="checkbox" key={procedimentoMedico.id}>
-                                    <input type="checkbox" value={procedimentoMedico.id} />
+                                    <input type="checkbox" />
                         
                                     <label>{procedimentoMedico.nome}</label>
                                 </div>
@@ -174,7 +277,7 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                     <div className="cancelar_salvar">
                         <button className="cancelar" onClick={() => {onFecharCadastrosMedicos(); onAbrirPopupMedicos()}}>Cancelar</button>
 
-                        <button className="salvar" onClick={() => {onFecharCadastrosMedicos(); onFecharPopupMedicos()}}>Salvar</button>
+                        <button className="salvar" onClick={cadastroMedico}>Salvar</button>
                     </div>
                 </div>
             </div>

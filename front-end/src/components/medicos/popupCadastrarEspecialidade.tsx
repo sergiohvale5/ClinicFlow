@@ -33,7 +33,7 @@ function PopupCadastrarEspecialidades({onFecharPopupCadastrarEspecialidades, onA
                 return;
             }
 
-            exibirNotificacao("Erro ao cadastrar especialidade médica", "erro")
+            exibirNotificacao("Erro no servidor ao cadastrar especialidade médica", "erro")
 
             throw err;
         }
