@@ -1,6 +1,6 @@
-export const serviceConsultarProcedimento = async () => {
+export const serviceConsultarProcedimento = async (especialidade_id: number) => {
     try{
-        const resposta = await fetch(`http://localhost:3000/procedimentos`);
+        const resposta = await fetch(`http://localhost:3000/procedimentos/${especialidade_id}`);
 
         if(!resposta.ok){
             const erro = await resposta.json();

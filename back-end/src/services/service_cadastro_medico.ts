@@ -33,9 +33,7 @@ export const serviceCadastroMedico = async (
             }
         }
 
-        return {
-            message: "Cadastro médico realizado"
-        }
+        return retornoQueryMedico;
     }catch(err: any){
         if(err.code === "23505"){
             throw new Error("Médico já cadastrado");

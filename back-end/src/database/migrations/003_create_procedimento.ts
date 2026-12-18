@@ -4,11 +4,14 @@ import { logger } from "../../config/winstron";
 async function criarTabelaProcedimento(): Promise<void>{
     try{
         await pool.query(
-            `CREATE TABLE IF NOT EXISTS procedimento(
+            `
+                CREATE TABLE IF NOT EXISTS procedimento(
                 id SERIAL PRIMARY KEY,
-                nome VARCHAR(100) NOT NULL UNIQUE,
-                especialidade_id INTEGER NOT NULL UNIQUE,
+                nome VARCHAR(100) NOT NULL,
+                especialidade_id INTEGER NOT NULL,
                 ativo BOOLEAN NOT NULL DEFAULT TRUE,
+
+                UNIQUE (especialidade_id, nome),
 
                 FOREIGN KEY(especialidade_id)
                     REFERENCES especialidade(id)

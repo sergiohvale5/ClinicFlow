@@ -15,7 +15,7 @@ export const repositorieCadastroMedico = async (
             `
                 INSERT INTO medico(nome, crm, especialidade_id, valor_consulta, forma_atendimento, data_atendimento, hora_inicio, hora_fim)
                 VALUES($1, $2, $3, $4, $5, $6, $7, $8) 
-                RETURNING nome, crm, especialidade_id, valor_consulta, forma_atendimento, data_atendimento, hora_inicio, hora_fim;
+                RETURNING id, nome, crm, especialidade_id, valor_consulta, forma_atendimento, data_atendimento, hora_inicio, hora_fim;
             `, [
                 nome, 
                 crm, 

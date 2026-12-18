@@ -12,8 +12,8 @@ export const middlewareMedicoProcedimento = (req: Request, res: Response, next: 
 
     const dadosMedicoProcedimento = schemaMedicoProcedimento.safeParse(
         {
-            medico_id,
-            procedimento_id
+            medico_id: Number(medico_id),
+            procedimento_id: Number(procedimento_id)
         }
     );
 

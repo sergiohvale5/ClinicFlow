@@ -16,6 +16,14 @@ export const controllerMedicoProcedimento = async (req: Request, res: Response) 
             Number(procedimento_id)
         );
 
+        if(resposta.message === "Vínculo inválido"){
+            return res.status(400).json(
+                {
+                    message: "Médico ou procedimento não encontrado, ou procedimento de outra especialidade"
+                }
+            )
+        }
+
         logger.info("Dados enviados");
 
         return res.status(201).json(

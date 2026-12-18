@@ -6,7 +6,13 @@ export const controllerConsultarProcedimento = async (req: Request, res: Respons
     try{
         logger.info("Iniciando processo de consulta dos dados dos procedimentos médicos...");
 
-        const resposta = await serviceConsultarProcedimento();
+        const {
+            especialidade_id
+        } = req.params;
+
+        const resposta = await serviceConsultarProcedimento(
+            Number(especialidade_id)
+        );
 
         if(!Array.isArray(resposta)){
             if(resposta.message === "Dados de procedimento médica não encontrados"){

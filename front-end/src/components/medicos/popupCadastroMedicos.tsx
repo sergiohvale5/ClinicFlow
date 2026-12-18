@@ -2,15 +2,16 @@ import "../../styles/medicos/popupCadastroMedicos.css";
 import { useState, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import type { TelaMedicos } from "../../interfaces/interfacePopupCadastroMedicos";
-import type { DadosEspecialidadeMedica } from "../../types/typeEspecialidadeMedica";
+import type { DadosEspecialidade } from "../../types/typeEspecialidade";
 import type { DadosConsultarProcedimentoMedico } from "../../types/typeConsultarProcedimentoMedico";
 import type { FormaAtendimento } from "../../types/typeCadastroMedico";
 import { serviceConsultarEspecialidade } from "../../service/serviceConsultarEspecialidades";
 import { serviceConsultarProcedimento } from "../../service/serviceConsultarProcedimento";
 import { serviceCadastroMedico } from "../../service/serviceCadastroMedico";
+import { serviceMedicoProcedimento } from "../../service/serviceMedicoProcedimento";
 
 function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, onAbrirPopupMedicos, exibirNotificacao}: TelaMedicos){
-    const [dadosEspecialidadeMedica, setDadosEspecialidadeMedica] = useState<DadosEspecialidadeMedica[]>([]);
+    const [dadosEspecialidadeMedica, setDadosEspecialidadeMedica] = useState<DadosEspecialidade[]>([]);
     const [dadosProcedimentoMedico, setDadosProcedimentoMedico] = useState<DadosConsultarProcedimentoMedico[]>([]);
     const [nome, setNome] = useState<string>("");
     const [crm, setCrm] = useState<string>("");
@@ -20,6 +21,7 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
     const [data_atendimento, setDataAtendimento] = useState<string>("");
     const [hora_inicio, setHorarioInicio] = useState<string>("");
     const [hora_fim, setHorarioFim] = useState<string>("");
+    const [procedimentoId, setProcedimentoId] = useState<string[]>([]);
 
     useEffect(() => {
         async function consultarEspecialidadeMedica(){
@@ -48,7 +50,11 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
     useEffect(() => {
         try{
             async function consultarProcedimentoMedico() {
-                const dados = await serviceConsultarProcedimento();
+                const dados = await serviceConsultarProcedimento(
+                    Number(
+                        especialidadeId
+                    )
+                );
 
                 if(dados === "Dados de procedimento médica não encontrados"){
                     exibirNotificacao("Nenhuma procedimento médico foi cadastrada", "alerta");
@@ -67,7 +73,13 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
             exibirNotificacao("Erro no servidor ao consultar dados do procedimento médico", "erro");
             console.error(err);
         }
-    }, [exibirNotificacao]);
+    }, [exibirNotificacao, especialidadeId]);
+
+    const alternarProcedimento = (id: string) => {
+        setProcedimentoId((atual) => 
+            atual.includes(id) ? atual.filter((item) => item !== id) : [...atual, id] 
+        )
+    }
 
     async function cadastroMedico(){
         try{
@@ -96,9 +108,12 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                 case forma_atendimento === "Por hora" && hora_fim <= hora_inicio:
                     exibirNotificacao("O término deve ser maior que o horário de início", "alerta");
                     return;
+                case procedimentoId.length === 0:
+                    exibirNotificacao("Selecione o procedimento médico", "alerta");
+                    return
             }
 
-            await serviceCadastroMedico(
+            const medico = await serviceCadastroMedico(
                 Number(especialidadeId),
                 {
                     nome,
@@ -110,6 +125,15 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                     hora_fim: forma_atendimento === "Por hora" ? hora_fim : undefined,
                 }
             );
+
+            for(const idProcedimento of procedimentoId){
+                const medicoProcedimento = await serviceMedicoProcedimento(medico.id, Number(idProcedimento));
+
+                if(medicoProcedimento.message === "Médico ou procedimento não encontrado, ou procedimento de outra especialidade"){
+                    exibirNotificacao(medicoProcedimento.message, "alerta");
+                    return;
+                }
+            }
 
             setNome("");
             setCrm("");
@@ -266,7 +290,11 @@ function PopupCadastroMedicos({onFecharCadastrosMedicos, onFecharPopupMedicos, o
                         {
                             dadosProcedimentoMedico.map((procedimentoMedico) => (
                                 <div className="checkbox" key={procedimentoMedico.id}>
-                                    <input type="checkbox" />
+                                    <input type="checkbox" 
+                                        value={procedimentoMedico.id}
+                                        checked={procedimentoId.includes(String(procedimentoMedico.id))}
+                                        onChange={() => alternarProcedimento(String(procedimentoMedico.id))}
+                                    />
                         
                                     <label>{procedimentoMedico.nome}</label>
                                 </div>

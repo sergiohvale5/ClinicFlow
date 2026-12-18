@@ -11,7 +11,9 @@ export const serviceMedicoProcedimento = async (medico_id: number, procedimento_
         if(!retornoQueryMedicoProcedimento){
             logger.warn("Vinculo entre medico e procedimento inválido");
 
-            throw new Error("VINCULO_INVALIDO");
+            return {
+                message: "Vínculo inválido"
+            };
         }
 
         return {
